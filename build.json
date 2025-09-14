@@ -1,0 +1,12 @@
+{
+  "android": {
+    "release": {
+      "keystore": "my-release-key.keystore",
+      "storePassword": "vikranth",
+      "alias": "wordplay-key",
+      "password": "vikranth",
+      "keystoreType": ""
+    }
+  }
+}
+

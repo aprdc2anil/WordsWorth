@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.virasoft.learn.kids" version="1.0.10" android-versionCode="100010" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>WordsWorth</name>
+    <description>
+        Learn phonics through word patterns and families. Perfect for kids learning to read.
+    </description>
+   <author email="aprdc2anil@gmail.com" href="https://cordova.apache.org">
+        Anilkumar Ramisetty
+    </author>
+    <content src="index.html" />
+    
+    <!-- Permissions -->
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    
+    <!-- ANDROID -->
+    <platform name="android">
+        <allow-intent href="market:*" />
+
+        <!-- Default icons (fallbacks) -->
+        <icon src="res/android/mipmap-ldpi/ic_launcher.png" />
+        <icon density="ldpi"    src="res/android/icon/mipmap-ldpi/ic_launcher.png" />
+        <icon density="mdpi"    src="res/android/icon/mipmap-mdpi/ic_launcher.png" />
+        <icon density="hdpi"    src="res/android/icon/mipmap-hdpi/ic_launcher.png" />
+        <icon density="xhdpi"   src="res/android/icon/mipmap-xhdpi/ic_launcher.png" />
+        <icon density="xxhdpi"  src="res/android/icon/mipmap-xxhdpi/ic_launcher.png" />
+        <icon density="xxxhdpi" src="res/android/icon/mipmap-xxxhdpi/ic_launcher.png" />
+
+        <!-- New splash screen (Android 12+ API) -->
+        <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/screen/android/ic_launcher.png" />
+        <preference name="AndroidWindowSplashScreenBackground" value="#2F2FAD" />
+        <!-- Optional background fill behind icon -->
+        <preference name="AndroidWindowSplashScreenIconBackground" value="#5B5DD4" />
+        <!-- Splash timing -->
+        <preference name="SplashScreenDelay" value="2000" />
+        <preference name="AutoHideSplashScreen" value="true" />
+    </platform>
+
+    <!-- Preferences -->
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="android-minSdkVersion" value="22" />
+    <preference name="android-targetSdkVersion" value="35" />
+    <preference name="FadeSplashScreen" value="true" />
+</widget>

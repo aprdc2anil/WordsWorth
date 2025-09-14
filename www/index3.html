@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>Word Families Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', 'Arial', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            min-height: calc(100vh - 20px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 3px;
+            min-width: 70px;
+        }
+
+        .stat-number {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 12px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .families-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+            gap: 8px;
+            margin: 15px 0;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .family-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 45px;
+        }
+
+        .family-btn:active {
+            transform: scale(0.95);
+        }
+
+        .family-btn.selected {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #FF6B6B, #ee5a52);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 45px;
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .control-btn.secondary {
+            background: linear-gradient(135deg, #9C27B0, #7B1FA2);
+        }
+
+        .generated-word {
+            font-size: 2.2em;
+            font-weight: bold;
+            text-align: center;
+            color: #FF6B00;
+
+            margin: 15px 0;
+            padding: 20px;
+
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+
+            border: 3px solid #FF9800;
+            border-radius: 12px;
+        }
+
+        .word-list-big {
+            display: grid;
+            grid-template-columns: 1fr; /* one item per row */
+            gap: 12px;
+
+            margin: 15px 0;
+            padding: 10px;
+
+            background: white;
+
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+
+        .word-item-big {
+            font-size: 2.2em;
+            font-weight: bold;
+            text-align: center;
+            color: #FF6B00;
+
+            margin: 15px 0;
+            padding: 20px;
+
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+
+            border: 3px solid #FF9800;
+            border-radius: 12px;
+
+            cursor: pointer;
+        }
+
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            gap: 8px;
+
+            margin: 15px 0;
+            padding: 10px;
+
+            max-height: 200px;
+            overflow-y: auto;
+
+            background: white;
+
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .word-item {
+            font-size: 0.9em;
+            font-weight: bold;
+            text-align: center;
+            color: #1976D2;
+
+            padding: 10px 6px;
+
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+
+            border-radius: 6px;
+        }
+
+        .sentence-display {
+            font-size: 1.3em;
+            color: #333;
+            margin: 15px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #E8F5E8, #C8E6C9);
+            border-radius: 10px;
+            border: 2px solid #4CAF50;
+            line-height: 1.4;
+        }
+
+        .highlighted-word {
+            background: #FFEB3B;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .info {
+            background: #FFF3E0;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #FF9800;
+            margin: 12px 0;
+            font-size: 0.85em;
+        }
+
+        .quick-select {
+            display: flex;
+            gap: 6px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .quick-btn {
+            background: linear-gradient(135deg, #607D8B, #455A64);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.8em;
+            cursor: pointer;
+        }
+
+        .quick-btn:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .generated-word {
+                font-size: 1.8em;
+                padding: 15px;
+            }
+
+            .sentence-display {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📚 Word Families Learning</h1>
+        <p style="font-size: 0.9em; opacity: 0.9;">Learn phonics through word patterns</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-number">23</div>
+            <div class="stat-label">Families</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="totalWords">0</div>
+            <div class="stat-label">Words</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="selectedCount">0</div>
+            <div class="stat-label">Selected</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎯 Select Word Families</h2>
+
+        <div class="quick-select">
+            <button class="quick-btn" onclick="selectShortA()">Short A</button>
+            <button class="quick-btn" onclick="selectShortE()">Short E</button>
+            <button class="quick-btn" onclick="selectShortI()">Short I</button>
+            <button class="quick-btn" onclick="selectShortO()">Short O</button>
+            <button class="quick-btn" onclick="selectShortU()">Short U</button>
+            <button class="quick-btn" onclick="selectAll()">All</button>
+            <button class="quick-btn" onclick="clearAll()">Clear</button>
+        </div>
+
+        <div class="families-grid" id="familiesGrid"></div>
+
+        <div class="info">
+            <strong>Selected:</strong> <span id="selectedFamilies">None</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎲 Generate Words</h2>
+
+        <div class="controls">
+            <button class="control-btn" onclick="generateRandomWord()">🎯 Random</button>
+            <button class="control-btn secondary" onclick="showAllWords()">📝 Show All</button>
+            <button class="control-btn" onclick="generate10Words()">🔟 Get 10</button>
+        </div>
+
+        <div class="generated-word" id="generatedWord">Select families first</div>
+        <div class="word-list-big" id="allWords"></div>
+    </div>
+
+    <div class="section">
+        <h2>📖 Create Sentences & Stories</h2>
+
+        <div class="controls">
+            <button class="control-btn" onclick="generateSentence()">💭 Sentence</button>
+            <button class="control-btn secondary" onclick="generate5Sentences()">✨ 5 Sentences</button>
+            <button class="control-btn" onclick="generateStory()">📚 Story</button>
+        </div>
+
+        <div class="sentence-display" id="sentenceDisplay">Select families first</div>
+        <div id="multipleSentences"></div>
+    </div>
+</div>
+
+<script>
+    // Text-to-speech variables
+    let speechSynthesis = window.speechSynthesis;
+    let speechVoice = null;
+
+    // Initialize speech synthesis
+    function initSpeech() {
+        if (window.cordova && window.TTS) {
+            console.log("Cordova TTS available — no need to init browser speechSynthesis.");
+            return;
+        }
+
+        if (!('speechSynthesis' in window)) {
+            console.log('Speech synthesis not supported in this browser/device.');
+            return;
+        }
+
+        let voicesLoaded = false;
+
+        function loadVoices() {
+            const voices = speechSynthesis.getVoices();
+            console.log('Available voices:', voices.length);
+            if (voices.length > 0 && !voicesLoaded) {
+                speechVoice = voices.find(voice =>
+                    voice.lang.toLowerCase().includes('en-us') ||
+                    voice.lang.toLowerCase().includes('en-gb') ||
+                    voice.lang.toLowerCase().startsWith('en')
+                ) || voices[0];
+
+                console.log('Selected voice:', speechVoice?.name, speechVoice?.lang);
+                voicesLoaded = true;
+            }
+        }
+
+        // Attempt to load voices immediately
+        loadVoices();
+
+        // Listen for voiceschanged event
+        speechSynthesis.onvoiceschanged = loadVoices;
+
+        // Fallback: try again after a short delay
+        setTimeout(loadVoices, 1000);
+    }
+
+
+    // Main text-to-speech function
+    // Use browser speech if available, otherwise Cordova TTS
+    function speakText(text, rate = 1, pitch = 1) {
+        console.log('Attempting to speak:', text);
+
+        // Clean text (remove HTML tags)
+       const cleanText = text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+        console.log('Clean text:', cleanText);
+
+        if (!cleanText) {
+            console.log('No text to speak');
+            return;
+        }
+
+        // If Cordova TTS is available, use it
+        if (window.cordova && window.TTS) {
+            console.log("Using Cordova TTS");
+            TTS.speak({
+                text: cleanText,
+                locale: "en-US",
+                rate: rate // Cordova only supports rate (0.1 - 2.0), pitch ignored
+            }).then(() => {
+                console.log("Speech finished");
+            }).catch(err => {
+                console.error("Cordova TTS error:", err);
+            });
+            return;
+        }
+
+        if (!('speechSynthesis' in window)) {
+            console.log('Sorry, your device does not support text-to-speech.');
+            return;
+        }
+
+        // Stop any ongoing speech
+        speechSynthesis.cancel();
+        try {
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+
+            if (speechVoice) {
+                utterance.voice = speechVoice;
+            }
+
+            utterance.rate = rate;
+            utterance.pitch = pitch;
+            utterance.volume = 1;
+            utterance.lang = 'en-US';
+
+            utterance.onstart = function() {
+                console.log('Speech started');
+            };
+
+            utterance.onend = function() {
+                console.log('Speech ended');
+            };
+
+            utterance.onerror = function(event) {
+                console.error('Speech error:', event.error);
+            };
+
+            console.log('Starting speech...');
+            speechSynthesis.speak(utterance);
+
+        } catch (error) {
+            console.error('Speech error:', error);
+            console.log('Speech failed. Please try again.');
+        }
+    }
+
+    // Test function
+    function testSpeech() {
+        speakText('Hello, this is a test', 1, 1);
+    }
+
+
+
+    const wordFamilies = {
+        'ack': ['back', 'pack', 'sack', 'rack', 'jack', 'lack', 'tack', 'hack', 'crack', 'track', 'snack', 'black', 'stack', 'quack', 'whack'],
+        'an': ['can', 'man', 'pan', 'ran', 'tan', 'van', 'fan', 'ban', 'plan', 'than', 'scan', 'clan', 'span'],
+        'ank': ['bank', 'tank', 'rank', 'sank', 'yank', 'blank', 'plank', 'thank', 'frank', 'drank', 'spank'],
+        'ap': ['cap', 'map', 'tap', 'gap', 'lap', 'nap', 'sap', 'rap', 'clap', 'snap', 'trap', 'strap', 'flap', 'wrap', 'scrap'],
+        'ash': ['cash', 'dash', 'hash', 'bash', 'rash', 'mash', 'gash', 'clash', 'flash', 'slash', 'smash', 'trash', 'crash'],
+        'at': ['cat', 'bat', 'rat', 'hat', 'mat', 'sat', 'fat', 'pat', 'flat', 'chat', 'that', 'brat', 'scat', 'spat'],
+        'aw': ['caw', 'jaw', 'law', 'maw', 'paw', 'raw', 'saw', 'yaw', 'claw', 'draw', 'flaw', 'straw', 'thaw', 'gnaw'],
+        'ay': ['bay', 'day', 'hay', 'jay', 'kay', 'lay', 'may', 'nay', 'pay', 'ray', 'say', 'way', 'clay', 'gray', 'play', 'pray', 'stay', 'spray'],
+        'ell': ['bell', 'cell', 'dell', 'fell', 'hell', 'jell', 'sell', 'tell', 'well', 'yell', 'dwell', 'shell', 'smell', 'spell', 'swell'],
+        'est': ['best', 'fest', 'jest', 'lest', 'nest', 'pest', 'rest', 'test', 'vest', 'west', 'zest', 'chest', 'crest', 'guest'],
+        'ick': ['kick', 'lick', 'nick', 'pick', 'rick', 'sick', 'tick', 'wick', 'brick', 'chick', 'click', 'flick', 'quick', 'stick', 'thick', 'trick'],
+        'ill': ['bill', 'dill', 'fill', 'gill', 'hill', 'jill', 'kill', 'mill', 'pill', 'sill', 'till', 'will', 'chill', 'drill', 'frill', 'grill', 'skill', 'spill', 'still', 'thrill'],
+        'in': ['bin', 'din', 'fin', 'gin', 'kin', 'pin', 'sin', 'tin', 'win', 'chin', 'grin', 'skin', 'spin', 'thin', 'twin'],
+        'ing': ['king', 'ring', 'sing', 'wing', 'zing', 'bring', 'cling', 'fling', 'sling', 'sting', 'string', 'swing', 'thing', 'spring'],
+        'ink': ['link', 'mink', 'pink', 'rink', 'sink', 'wink', 'blink', 'brink', 'chink', 'clink', 'drink', 'shrink', 'stink', 'think'],
+        'ip': ['dip', 'hip', 'lip', 'nip', 'pip', 'rip', 'sip', 'tip', 'zip', 'chip', 'clip', 'drip', 'flip', 'grip', 'ship', 'skip', 'slip', 'snip', 'strip', 'trip', 'whip'],
+        'it': ['bit', 'fit', 'hit', 'kit', 'lit', 'pit', 'sit', 'wit', 'grit', 'knit', 'quit', 'slit', 'spit', 'split'],
+        'ock': ['dock', 'hock', 'lock', 'mock', 'rock', 'sock', 'tock', 'block', 'clock', 'flock', 'knock', 'shock', 'smock', 'stock'],
+        'op': ['cop', 'hop', 'lop', 'mop', 'pop', 'sop', 'top', 'chop', 'crop', 'drop', 'flop', 'plop', 'prop', 'shop', 'stop', 'swap'],
+        'ot': ['cot', 'dot', 'got', 'hot', 'jot', 'lot', 'not', 'pot', 'rot', 'tot', 'blot', 'clot', 'knot', 'plot', 'shot', 'slot', 'spot'],
+        'uck': ['buck', 'duck', 'luck', 'muck', 'puck', 'suck', 'tuck', 'yuck', 'chuck', 'cluck', 'pluck', 'shuck', 'snuck', 'stuck', 'struck', 'truck'],
+        'ug': ['bug', 'dug', 'hug', 'jug', 'lug', 'mug', 'pug', 'rug', 'tug', 'chug', 'drug', 'plug', 'shrug', 'slug', 'smug', 'snug'],
+        'ump': ['bump', 'dump', 'hump', 'jump', 'lump', 'pump', 'rump', 'chump', 'clump', 'grump', 'plump', 'slump', 'stump', 'thump', 'trump'],
+        'unk': ['bunk', 'dunk', 'funk', 'gunk', 'hunk', 'junk', 'punk', 'sunk', 'chunk', 'clunk', 'drunk', 'flunk', 'plunk', 'shrunk', 'skunk', 'spunk', 'stunk', 'trunk']
+    };
+
+    const sentences = [
+        "The {word1} and the {word2} are best friends.",
+        "I found a {word1} sitting on the {word2}.",
+        "The little {word1} loves to play with the {word2}.",
+        "A big {word1} jumped over the small {word2}.",
+        "My {word1} is hiding behind your {word2}.",
+        "The happy {word1} danced around the {word2}.",
+        "Every morning, the {word1} visits the {word2}.",
+        "The funny {word1} made the {word2} laugh loudly.",
+        "Can you see the {word1} next to the {word2}?",
+        "The brave {word1} helped the scared {word2}.",
+        "When the {word1} saw the {word2}, it smiled.",
+        "The clever {word1} taught the {word2} to swim.",
+        "During the storm, the {word1} and {word2} stayed together.",
+        "The kind {word1} shared its food with the hungry {word2}.",
+        "After the rain, the {word1} and {word2} went outside to play."
+    ];
+
+    const storyTemplates = [
+        "Once upon a time, there was a {word1} who lived near a {word2}. Every day, the {word1} would play with the {word2}. They became the best of friends and had many adventures together. One day, they met a {word3} who needed help. Together, they solved the problem and lived happily ever after.",
+        "In a magical forest, a {word1} discovered a special {word2}. The {word1} learned that the {word2} could talk and grant wishes. When a lost {word3} wandered into the forest, the {word1} and {word2} worked together to help it find its way home.",
+        "There once was a {word1} who loved to explore. One sunny day, it found a mysterious {word2} hidden behind some rocks. Inside the {word2} was a tiny {word3} who had been waiting for someone brave enough to set it free.",
+        "A long time ago, a {word1} lived in a cozy house with a magical {word2}. Whenever the {word1} touched the {word2}, wonderful things would happen. One day, a sad {word3} came to visit, and the {word1} used the {word2} to bring joy back to its life."
+    ];
+
+    let selectedFamilies = [];
+
+    function initApp() {
+        const grid = document.getElementById('familiesGrid');
+        let totalWords = 0;
+
+        Object.keys(wordFamilies).forEach(family => {
+            const btn = document.createElement('button');
+            btn.className = 'family-btn';
+            btn.textContent = '-' + family;
+            btn.addEventListener('click', () => toggleFamily(family));
+            btn.setAttribute('data-family', family);
+            grid.appendChild(btn);
+            totalWords += wordFamilies[family].length;
+        });
+
+        document.getElementById('totalWords').textContent = totalWords;
+
+        selectedFamilies = [];  // ensure empty at start
+        updateDisplay();         // reflect correct initial state
+        initSpeech();
+    }
+
+    function toggleFamily(family) {
+        const btn = document.querySelector(`[data-family="${family}"]`);
+        if (selectedFamilies.includes(family)) {
+            selectedFamilies = selectedFamilies.filter(f => f !== family);
+            btn.classList.remove('selected');
+        } else {
+            selectedFamilies.push(family);
+            btn.classList.add('selected');
+        }
+        updateDisplay();
+    }
+
+    function updateDisplay() {
+        const count = selectedFamilies.length;
+        document.getElementById('selectedCount').textContent = count;
+        document.getElementById('selectedFamilies').textContent =
+            count === 0 ? 'None' : selectedFamilies.map(f => '-' + f).join(', ');
+    }
+
+    function selectShortA() {
+        clearAll();
+        ['ack', 'an', 'ank', 'ap', 'ash', 'at', 'aw', 'ay'].forEach(selectFamilyByName);
+        updateDisplay();
+    }
+
+    function selectShortE() {
+        clearAll();
+        ['ell', 'est'].forEach(selectFamilyByName);
+        updateDisplay();
+    }
+
+    function selectShortI() {
+        clearAll();
+        ['ick', 'ill', 'in', 'ing', 'ink', 'ip', 'it'].forEach(selectFamilyByName);
+        updateDisplay();
+    }
+
+    function selectShortO() {
+        clearAll();
+        ['ock', 'op', 'ot'].forEach(selectFamilyByName);
+        updateDisplay();
+    }
+
+    function selectShortU() {
+        clearAll();
+        ['uck', 'ug', 'ump', 'unk'].forEach(selectFamilyByName);
+        updateDisplay();
+    }
+
+    function selectFamilyByName(family) {
+        if (!selectedFamilies.includes(family)) {
+            selectedFamilies.push(family);
+            const btn = document.querySelector(`[data-family="${family}"]`);
+            if (btn) btn.classList.add('selected');
+        }
+        updateDisplay();
+    }
+
+    function selectAll() {
+        clearAll();
+        selectedFamilies = Object.keys(wordFamilies);
+        document.querySelectorAll('.family-btn').forEach(btn => btn.classList.add('selected'));
+        updateDisplay();
+    }
+
+    function clearAll() {
+        selectedFamilies = [];
+        document.querySelectorAll('.family-btn').forEach(btn => btn.classList.remove('selected'));
+        updateDisplay();
+    }
+
+    function getAllWords() {
+        let words = [];
+        selectedFamilies.forEach(family => {
+            words = words.concat(wordFamilies[family]);
+        });
+        return words;
+    }
+
+    function generateRandomWord() {
+        if (selectedFamilies.length === 0) {
+            alert('Please select some word families first!');
+            return;
+        }
+
+        const words = getAllWords();
+        const randomWord = words[Math.floor(Math.random() * words.length)];
+
+        const wordElement = document.getElementById('generatedWord');
+        wordElement.textContent = randomWord;
+
+        // Add click-to-speak functionality
+        wordElement.style.cursor = 'pointer';
+        wordElement.onclick = () => {
+            if (window.TTS || 'speechSynthesis' in window) {
+                speakText(randomWord, 0.8, 1.2);
+            } else {
+                alert('Text-to-speech not supported on this device.');
+            }
+        };
+    }
+
+    function showAllWords() {
+        if (selectedFamilies.length === 0) {
+            alert('Please select some word families first!');
+            return;
+        }
+
+        const words = getAllWords();
+        const container = document.getElementById('allWords');
+        container.innerHTML = '';
+
+        words.forEach(word => {
+            const wordDiv = document.createElement('div');
+            wordDiv.className = 'word-item-big';
+            wordDiv.textContent = word;
+            wordDiv.style.cursor = 'pointer';
+
+            // Safe click-to-speak
+            wordDiv.onclick = () => {
+                if (window.TTS || 'speechSynthesis' in window) {
+                    speakText(word, 0.8, 1.2);
+                } else {
+                    alert('Text-to-speech not supported on this device.');
+                }
+            };
+
+            container.appendChild(wordDiv);
+        });
+    }
+
+    function generate10Words() {
+        if (selectedFamilies.length === 0) {
+            alert('Please select some word families first!');
+            return;
+        }
+
+        const words = getAllWords();
+        const shuffled = words.sort(() => Math.random() - 0.5);
+        const selected = shuffled.slice(0, 10);
+        const container = document.getElementById('allWords');
+        container.innerHTML = '';
+
+        selected.forEach(word => {
+            const wordDiv = document.createElement('div');
+            wordDiv.className = 'word-item-big';
+            wordDiv.textContent = word;
+            wordDiv.style.cursor = 'pointer';
+
+            // Add click event to speak the word
+            wordDiv.onclick = () => {
+                if (window.TTS || 'speechSynthesis' in window) {
+                    speakText(word, 0.8, 1.2);
+                } else {
+                    alert('Text-to-speech not supported on this device.');
+                }
+            };
+
+            container.appendChild(wordDiv);
+        });
+    }
+
+    function generateSentence() {
+        if (selectedFamilies.length === 0) {
+            alert('Please select some word families first!');
+            return;
+        }
+
+        const words = getAllWords();
+        if (words.length < 2) {
+            alert('Please select more families to create sentences!');
+            return;
+        }
+
+        const template = sentences[Math.floor(Math.random() * sentences.length)];
+        const word1 = words[Math.floor(Math.random() * words.length)];
+        let word2 = words[Math.floor(Math.random() * words.length)];
+        while (word2 === word1) {
+            word2 = words[Math.floor(Math.random() * words.length)];
+        }
+
+        const sentence = template
+            .replace(/\{word1\}/g, `<span class="highlighted-word">${word1}</span>`)
+            .replace(/\{word2\}/g, `<span class="highlighted-word">${word2}</span>`);
+
+        const sentenceElement = document.getElementById('sentenceDisplay');
+        sentenceElement.innerHTML = sentence;
+
+        // Add click-to-speak functionality
+        const originalText = template.replace(/\{word1\}/g, word1).replace(/\{word2\}/g, word2);
+        sentenceElement.onclick = () => {
+            if (window.TTS || 'speechSynthesis' in window) {
+                speakText(originalText, 0.9, 1);
+            } else {
+                alert('Text-to-speech not supported on this device.');
+            }
+        };
+    }
+
+    function generate5Sentences() {
+        if (selectedFamilies.length === 0) {
+            alert('Please select some word families first!');
+            return;
+        }
+
+        const container = document.getElementById('multipleSentences');
+        container.innerHTML = '';
+
+        for (let i = 0; i < 5; i++) {
+            const words = getAllWords();
+            const template = sentences[Math.floor(Math.random() * sentences.length)];
+            const word1 = words[Math.floor(Math.random() * words.length)];
+            let word2 = words[Math.floor(Math.random() * words.length)];
+            while (word2 === word1 && words.length > 1) {
+                word2 = words[Math.floor(Math.random() * words.length)];
+            }
+
+            const sentence = template
+                .replace(/\{word1\}/g, `<span class="highlighted-word">${word1}</span>`)
+                .replace(/\{word2\}/g, `<span class="highlighted-word">${word2}</span>`);
+
+            const originalText = template.replace(/\{word1\}/g, word1).replace(/\{word2\}/g, word2);
+
+            const div = document.createElement('div');
+            div.className = 'sentence-display';
+            div.innerHTML = `${i + 1}. ${sentence}`;
+            div.style.fontSize = '1.2em';
+            div.style.margin = '10px 0';
+            div.onclick = () => {
+                if (window.TTS || 'speechSynthesis' in window) {
+                    speakText(originalText, 0.9, 1);
+                } else {
+                    alert('Text-to-speech not supported on this device.');
+                }
+            };
+            container.appendChild(div);
+        }
+    }
+
+    function generateStory() {
+        if (selectedFamilies.length === 0) {
+            alert('Please select some word families first!');
+            return;
+        }
+
+        const words = getAllWords();
+        const template = storyTemplates[Math.floor(Math.random() * storyTemplates.length)];
+
+        const word1 = words[Math.floor(Math.random() * words.length)];
+        let word2 = words[Math.floor(Math.random() * words.length)];
+        let word3 = words[Math.floor(Math.random() * words.length)];
+
+        while (word2 === word1 && words.length > 1) {
+            word2 = words[Math.floor(Math.random() * words.length)];
+        }
+
+        while ((word3 === word1 || word3 === word2) && words.length > 1) {
+            word3 = words[Math.floor(Math.random() * words.length)];
+        }
+
+        const story = template
+            .replace(/\{word1\}/g, `<span class="highlighted-word">${word1}</span>`)
+            .replace(/\{word2\}/g, `<span class="highlighted-word">${word2}</span>`)
+            .replace(/\{word3\}/g, `<span class="highlighted-word">${word3}</span>`);
+
+        const originalText = template
+            .replace(/\{word1\}/g, word1)
+            .replace(/\{word2\}/g, word2)
+            .replace(/\{word3\}/g, word3);
+
+        const storyElement = document.getElementById('sentenceDisplay');
+        storyElement.innerHTML = story;
+
+        // Add click-to-speak functionality with slower rate for stories
+        storyElement.onclick = () => {
+            if (window.TTS || 'speechSynthesis' in window) {
+                speakText(originalText, 0.8, 1);
+            } else {
+                alert('Text-to-speech not supported on this device.');
+            }
+        };
+    }
+
+    // Initialize when page loads (browser fallback)
+    document.addEventListener('DOMContentLoaded', function() {
+        initApp();
+        initSpeech(); // ensure speechSynthesis is loaded
+    });
+
+    // Cordova device ready (ensure plugin is loaded)
+    document.addEventListener("deviceready", function () {
+        console.log("Cordova ready, TTS available?", !!window.TTS);
+
+        // Example test
+        if (window.TTS) {
+            TTS.speak({
+                text: "Hello from Cordova TTS",
+                locale: "en-US",
+                rate: 1.0
+            }).then(() => console.log("Speech OK"))
+              .catch(err => console.error("TTS error:", err));
+        } else {
+            console.log("Cordova TTS not available");
+        }
+    }, false);
+</script>
+</body>
+</html>
